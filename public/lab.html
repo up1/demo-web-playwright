@@ -18,6 +18,7 @@
 
   <section aria-labelledby="h-rerender"><h2 id="h-rerender">C. Re-rendering list</h2>
     <button id="refresh-list">Refresh list</button>
+    <p data-testid="refresh-status" role="status">Not refreshed yet</p>
     <ul id="fruit-list"></ul>
     <p data-testid="selected-fruit"></p>
   </section>
@@ -81,7 +82,18 @@
     const b = e.target.closest('button'); if (!b) return;
     $('[data-testid=selected-fruit]').textContent = `Selected: ${b.getAttribute('aria-label').replace('Select ', '')}`;
   });
-  $('#refresh-list').addEventListener('click', async () => { await sleep(500); renderFruits(); });
+  let refreshCount = 0;
+  $('#refresh-list').addEventListener('click', async () => {
+    const btn = $('#refresh-list');
+    btn.disabled = true;
+    $('[data-testid=refresh-status]').textContent = 'Refreshing…';
+    await sleep(500);
+    renderFruits();
+    $('[data-testid=selected-fruit]').textContent = '';
+    refreshCount++;
+    $('[data-testid=refresh-status]').textContent = `Refreshed ${refreshCount} time(s) at ${new Date().toLocaleTimeString()}`;
+    btn.disabled = false;
+  });
 
   // D. overlay บังปุ่ม 1.2 วินาที
   $('#run-job').addEventListener('click', async () => {
