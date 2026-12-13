@@ -132,7 +132,7 @@ async function handleApi(req, res, url) {
   return json(res, 404, { message: 'Not found' });
 }
 
-const server = http.createServer(async (req, res) => {
+export async function handler(req, res) {
   const url = new URL(req.url, `http://${req.headers.host}`);
   try {
     if (url.pathname.startsWith('/api/')) return await handleApi(req, res, url);
@@ -146,6 +146,11 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(404, { 'Content-Type': 'text/plain' });
     res.end('Not found');
   }
-});
+}
 
-server.listen(PORT, () => console.log(`Demo web app [${ENV_NAME}] listening on http://localhost:${PORT}`));
+export default handler;
+
+// รันเป็น server ปกติเมื่อเรียกด้วย `node server.mjs` (บน Vercel จะใช้ api/index.mjs แทน)
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  http.createServer(handler).listen(PORT, () => console.log(`Demo web app [${ENV_NAME}] listening on http://localhost:${PORT}`));
+}
